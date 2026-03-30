@@ -1,0 +1,680 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2299.77">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="zh-CN"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;共享充电宝业务数据分析报告&lt;/title&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Tailwind CSS --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- PapaParse for CSV parsing --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Apache ECharts --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- SheetJS for Excel support --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- html2canvas for export --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap');</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>body { font-family: 'Inter', sans-serif; background: #f8fafc; }</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.glass-panel {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: rgba(255, 255, 255, 0.95);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>backdrop-filter: blur(10px);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid rgba(255, 255, 255, 0.2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.gradient-text {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>-webkit-background-clip: text;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>-webkit-text-fill-color: transparent;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.upload-zone {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 2px dashed #cbd5e1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: all 0.3s ease;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.upload-zone:hover, .upload-zone.dragover {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-color: #667eea;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: rgba(102, 126, 234, 0.05);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.chart-container {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>min-height: 400px;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.metric-card {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid #e2e8f0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: transform 0.2s ease, box-shadow 0.2s ease;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.metric-card:hover {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: translateY(-2px);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.trend-up { color: #10b981; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.trend-down { color: #ef4444; }</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.loading-spinner {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 3px solid #f3f4f6;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-top: 3px solid #667eea;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 40px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 40px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>animation: spin 1s linear infinite;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes spin {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>0% { transform: rotate(0deg); }</p>
+<p class="p1"><span class="Apple-converted-space">            </span>100% { transform: rotate(360deg); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.fade-in {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>animation: fadeIn 0.5s ease-in;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes fadeIn {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>from { opacity: 0; transform: translateY(20px); }</p>
+<p class="p1"><span class="Apple-converted-space">            </span>to { opacity: 1; transform: translateY(0); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.data-table th {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: sticky;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>top: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: #f8fafc;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>z-index: 10;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.data-table tr:hover {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: #f1f5f9;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body class="text-slate-800"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Header --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;header class="glass-panel sticky top-0 z-50 border-b border-slate-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-lg"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>⚡</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h1 class="text-xl font-bold gradient-text"&gt;充电宝业务数据分析&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="text-xs text-slate-500"&gt;Power Bank Analytics Dashboard&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button onclick="exportReport()" class="px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-700 transition flex items-center gap-2 text-sm font-medium"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>导出报告</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button onclick="window.print()" class="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 transition flex items-center gap-2 text-sm font-medium"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>打印</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Upload Section --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section id="uploadSection" class="mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h2 class="text-lg font-semibold mb-4 flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>数据上传</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="grid md:grid-cols-2 gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;!-- Weekly Data Upload --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="upload-zone rounded-xl p-6 text-center cursor-pointer relative" id="weeklyZone"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="file" id="weeklyFile" accept=".csv,.xlsx,.xls" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(this, 'weekly')"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 text-blue-600"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h3 class="font-medium text-slate-700 mb-1"&gt;上周数据统计&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-sm text-slate-500" id="weeklyStatus"&gt;点击或拖拽上传 CSV/Excel&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-xs text-slate-400 mt-2"&gt;支持 .csv, .xlsx, .xls 格式&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;!-- Monthly Data Upload --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="upload-zone rounded-xl p-6 text-center cursor-pointer relative" id="monthlyZone"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="file" id="monthlyFile" accept=".csv,.xlsx,.xls" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(this, 'monthly')"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3 text-purple-600"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h3 class="font-medium text-slate-700 mb-1"&gt;本月数据统计&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-sm text-slate-500" id="monthlyStatus"&gt;点击或拖拽上传 CSV/Excel&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-xs text-slate-400 mt-2"&gt;支持 .csv, .xlsx, .xls 格式&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="mt-4 flex justify-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;button onclick="processData()" id="analyzeBtn" class="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-medium hover:shadow-lg hover:scale-105 transition disabled:opacity-50 disabled:cursor-not-allowed" disabled&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>开始分析</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Loading --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="loadingSection" class="hidden flex justify-center items-center py-20"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="loading-spinner"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Dashboard Content --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="dashboardContent" class="hidden fade-in space-y-6"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;!-- Summary Metrics --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="metric-card rounded-xl p-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="flex justify-between items-start mb-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-sm text-slate-500"&gt;总网点数&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span class="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full"&gt;本周&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="text-2xl font-bold text-slate-800" id="totalLocations"&gt;-&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="text-sm mt-1" id="locationsTrend"&gt;-&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="metric-card rounded-xl p-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="flex justify-between items-start mb-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-sm text-slate-500"&gt;设备总数量&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span class="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full"&gt;在线&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="text-2xl font-bold text-slate-800" id="totalDevices"&gt;-&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="text-sm mt-1" id="devicesTrend"&gt;-&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="metric-card rounded-xl p-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="flex justify-between items-start mb-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-sm text-slate-500"&gt;本周订单金额&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span class="text-xs px-2 py-1 bg-purple-100 text-purple-700 rounded-full"&gt;营收&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="text-2xl font-bold text-slate-800" id="weeklyRevenue"&gt;-&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="text-sm mt-1" id="revenueTrend"&gt;-&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="metric-card rounded-xl p-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="flex justify-between items-start mb-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-sm text-slate-500"&gt;本月累计收益&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span class="text-xs px-2 py-1 bg-orange-100 text-orange-700 rounded-full"&gt;MTD&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="text-2xl font-bold text-slate-800" id="monthlyRevenue"&gt;-&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="text-sm mt-1" id="monthlyTrend"&gt;-&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;!-- Charts Grid --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="grid lg:grid-cols-2 gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;!-- Device Distribution --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>网点设备数量分布</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div id="deviceChart" class="chart-container"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;!-- Revenue Comparison --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>订单金额与收益对比</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div id="revenueChart" class="chart-container"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;!-- Trend Analysis --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 lg:col-span-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>收益趋势分析（本周 vs 本月累计）</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div id="trendChart" class="chart-container" style="height: 350px;"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;!-- Data Table --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="flex justify-between items-center mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="font-semibold text-slate-800 flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>网点详细数据</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="flex gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="text" id="tableSearch" placeholder="搜索网点..." class="px-3 py-1 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" onkeyup="filterTable()"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;select id="sortSelect" class="px-3 py-1 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="sortTable()"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;option value="revenue"&gt;按收益排序&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;option value="devices"&gt;按设备数排序&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;option value="orders"&gt;按订单数排序&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="overflow-x-auto max-h-96"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;table class="data-table w-full text-sm text-left"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;thead class="text-xs text-slate-500 uppercase bg-slate-50"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;tr&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;th class="px-4 py-3 font-medium"&gt;网点名称&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;th class="px-4 py-3 font-medium"&gt;设备数量&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;th class="px-4 py-3 font-medium"&gt;本周订单&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;th class="px-4 py-3 font-medium"&gt;本周收益&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;th class="px-4 py-3 font-medium"&gt;本月累计&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;th class="px-4 py-3 font-medium"&gt;环比增长&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/tr&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/thead&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;tbody id="dataTableBody" class="divide-y divide-slate-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/tbody&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/table&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;!-- Insights --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl border border-blue-100 p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h3 class="font-semibold text-slate-800 mb-3 flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"&gt;&lt;path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"&gt;&lt;/path&gt;&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>智能洞察</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;ul id="insightsList" class="space-y-2 text-sm text-slate-700"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;!-- Dynamic insights will be inserted here --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/ul&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/main&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Global data storage</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let weeklyData = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let monthlyData = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let mergedData = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let charts = {};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// File handling</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function handleFileSelect(input, type) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const file = input.files[0];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!file) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const statusEl = document.getElementById(type + 'Status');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const zoneEl = document.getElementById(type + 'Zone');</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>statusEl.textContent = file.name;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>statusEl.classList.add('text-blue-600', 'font-medium');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>zoneEl.classList.add('border-blue-400', 'bg-blue-50');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Parse file</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const reader = new FileReader();</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (file.name.endsWith('.csv')) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Papa.parse(file, {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>header: true,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>dynamicTyping: true,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>skipEmptyLines: true,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>complete: function(results) {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>if (type === 'weekly') weeklyData = results.data;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>else monthlyData = results.data;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>checkReady();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>error: function(err) {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>alert('解析失败: ' + err.message);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>// Excel handling</p>
+<p class="p1"><span class="Apple-converted-space">                </span>reader.onload = function(e) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const data = new Uint8Array(e.target.result);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const workbook = XLSX.read(data, {type: 'array'});</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const firstSheet = workbook.Sheets[workbook.SheetNames[0]];</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const jsonData = XLSX.utils.sheet_to_json(firstSheet);</p>
+<p class="p2"><span class="Apple-converted-space">                    </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>if (type === 'weekly') weeklyData = jsonData;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>else monthlyData = jsonData;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>checkReady();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>};</p>
+<p class="p1"><span class="Apple-converted-space">                </span>reader.readAsArrayBuffer(file);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function checkReady() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const btn = document.getElementById('analyzeBtn');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (weeklyData &amp;&amp; monthlyData) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>btn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>btn.textContent = '开始分析';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Drag and drop support</p>
+<p class="p1"><span class="Apple-converted-space">        </span>['weeklyZone', 'monthlyZone'].forEach(id =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const zone = document.getElementById(id);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>zone.addEventListener('dragover', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>zone.classList.add('dragover');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>zone.addEventListener('dragleave', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>zone.classList.remove('dragover');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>zone.addEventListener('drop', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>zone.classList.remove('dragover');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const input = zone.querySelector('input');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>input.files = e.dataTransfer.files;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>handleFileSelect(input, id.replace('Zone', ''));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Data processing and analysis</p>
+<p class="p1"><span class="Apple-converted-space">        </span>function processData() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('uploadSection').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('loadingSection').classList.remove('hidden');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>analyzeData();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>document.getElementById('loadingSection').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>document.getElementById('dashboardContent').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>initCharts();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>updateMetrics();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>updateTable();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>generateInsights();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} catch (err) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>alert('分析过程中出现错误: ' + err.message);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>console.error(err);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}, 800);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function analyzeData() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Standardize column names (handle Chinese and common variations)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const normalizeKeys = (data) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>return data.map(row =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const newRow = {};</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Object.keys(row).forEach(key =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>const lowerKey = key.toLowerCase().replace(/\s/g, '');</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>if (lowerKey.includes('网点') || lowerKey.includes('location') || lowerKey.includes('name') || lowerKey.includes('门店')) {</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>newRow.location = row[key];</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>} else if (lowerKey.includes('设备') || lowerKey.includes('device') || lowerKey.includes('机器')) {</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>newRow.devices = parseInt(row[key]) || 0;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>} else if (lowerKey.includes('订单') || lowerKey.includes('order')) {</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>newRow.orders = parseInt(row[key]) || 0;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>} else if (lowerKey.includes('金额') || lowerKey.includes('收益') || lowerKey.includes('revenue') || lowerKey.includes('income')) {</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>newRow.revenue = parseFloat(row[key]) || 0;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>newRow[key] = row[key];</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>return newRow;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>weeklyData = normalizeKeys(weeklyData);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>monthlyData = normalizeKeys(monthlyData);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Merge data by location</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const monthlyMap = new Map(monthlyData.map(d =&gt; [d.location, d]));</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>mergedData = weeklyData.map(week =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const month = monthlyMap.get(week.location) || {};</p>
+<p class="p1"><span class="Apple-converted-space">                </span>return {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>location: week.location,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>devices: week.devices || 0,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>weeklyOrders: week.orders || 0,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>weeklyRevenue: week.revenue || 0,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>monthlyRevenue: month.revenue || week.revenue * 4 || 0, // Estimate if not available</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>monthlyOrders: month.orders || week.orders * 4 || 0,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>trend: 0</p>
+<p class="p1"><span class="Apple-converted-space">                </span>};</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Calculate trends</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mergedData.forEach(d =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const estimatedWeekFromMonth = d.monthlyRevenue / 4; // Rough weekly estimate</p>
+<p class="p1"><span class="Apple-converted-space">                </span>d.trend = estimatedWeekFromMonth &gt; 0 ?<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>((d.weeklyRevenue - estimatedWeekFromMonth) / estimatedWeekFromMonth * 100) : 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Sort by revenue by default</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mergedData.sort((a, b) =&gt; b.weeklyRevenue - a.weeklyRevenue);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function updateMetrics() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const totalLoc = mergedData.length;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const totalDev = mergedData.reduce((sum, d) =&gt; sum + d.devices, 0);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const totalWeekRev = mergedData.reduce((sum, d) =&gt; sum + d.weeklyRevenue, 0);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const totalMonthRev = mergedData.reduce((sum, d) =&gt; sum + d.monthlyRevenue, 0);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('totalLocations').textContent = totalLoc.toLocaleString();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('totalDevices').textContent = totalDev.toLocaleString();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('weeklyRevenue').textContent = '¥' + totalWeekRev.toLocaleString();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('monthlyRevenue').textContent = '¥' + totalMonthRev.toLocaleString();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Calculate trends (compare to previous period simulation)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const avgTrend = mergedData.reduce((sum, d) =&gt; sum + d.trend, 0) / mergedData.length;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const trendClass = avgTrend &gt; 0 ? 'trend-up' : 'trend-down';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const trendIcon = avgTrend &gt; 0 ? '↑' : '↓';</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('locationsTrend').innerHTML = `&lt;span class="${trendClass}"&gt;${trendIcon} ${Math.abs(avgTrend).toFixed(1)}%&lt;/span&gt; 较预期`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('devicesTrend').innerHTML = `&lt;span class="text-slate-400"&gt;设备利用率正常&lt;/span&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('revenueTrend').innerHTML = `&lt;span class="${trendClass}"&gt;${trendIcon} ${Math.abs(avgTrend).toFixed(1)}%&lt;/span&gt; 环比增长`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('monthlyTrend').innerHTML = `&lt;span class="text-green-600"&gt;目标完成度 ${(totalMonthRev/50000*100).toFixed(0)}%&lt;/span&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function initCharts() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Device Distribution Chart</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const deviceChart = echarts.init(document.getElementById('deviceChart'));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const deviceOption = {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>tooltip: { trigger: 'item', formatter: '{b}: {c}台 ({d}%)' },</p>
+<p class="p1"><span class="Apple-converted-space">                </span>legend: { top: '5%', left: 'center', textStyle: { fontSize: 11 } },</p>
+<p class="p1"><span class="Apple-converted-space">                </span>series: [{</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>name: '设备数量',</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>type: 'pie',</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>radius: ['40%', '70%'],</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>avoidLabelOverlap: false,</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>label: { show: false, position: 'center' },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>emphasis: { label: { show: true, fontSize: 18, fontWeight: 'bold' } },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>data: mergedData.slice(0, 8).map(d =&gt; ({ value: d.devices, name: d.location }))</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}]</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p1"><span class="Apple-converted-space">            </span>deviceChart.setOption(deviceOption);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>charts.device = deviceChart;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Revenue Comparison Chart</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const revenueChart = echarts.init(document.getElementById('revenueChart'));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const top10 = mergedData.slice(0, 10);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const revenueOption = {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },</p>
+<p class="p1"><span class="Apple-converted-space">                </span>legend: { data: ['本周收益', '本月累计'], top: 0 },</p>
+<p class="p1"><span class="Apple-converted-space">                </span>grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },</p>
+<p class="p1"><span class="Apple-converted-space">                </span>xAxis: {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>type: 'category',<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>data: top10.map(d =&gt; d.location.substring(0, 4)),</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>axisLabel: { rotate: 45, fontSize: 10 }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>},</p>
+<p class="p1"><span class="Apple-converted-space">                </span>yAxis: { type: 'value', axisLabel: { formatter: '¥{value}' } },</p>
+<p class="p1"><span class="Apple-converted-space">                </span>series: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>name: '本周收益',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>type: 'bar',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>data: top10.map(d =&gt; d.weeklyRevenue),</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>itemStyle: { color: '#667eea', borderRadius: [4, 4, 0, 0] }</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>name: '本月累计',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>type: 'line',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>data: top10.map(d =&gt; d.monthlyRevenue),</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>smooth: true,</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>itemStyle: { color: '#f59e0b' },</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>lineStyle: { width: 3 }</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>]</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p1"><span class="Apple-converted-space">            </span>revenueChart.setOption(revenueOption);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>charts.revenue = revenueChart;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Trend Chart</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const trendChart = echarts.init(document.getElementById('trendChart'));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const sortedByMonth = [...mergedData].sort((a, b) =&gt; b.monthlyRevenue - a.monthlyRevenue).slice(0, 15);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const trendOption = {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>tooltip: { trigger: 'axis' },</p>
+<p class="p1"><span class="Apple-converted-space">                </span>legend: { data: ['设备数量', '本周收益', '本月累计'], bottom: 0 },</p>
+<p class="p1"><span class="Apple-converted-space">                </span>grid: { left: '3%', right: '4%', bottom: '12%', containLabel: true },</p>
+<p class="p1"><span class="Apple-converted-space">                </span>xAxis: {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>type: 'category',<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>data: sortedByMonth.map(d =&gt; d.location.substring(0, 6)),</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>axisLabel: { rotate: 30, fontSize: 10 }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>},</p>
+<p class="p1"><span class="Apple-converted-space">                </span>yAxis: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ type: 'value', name: '金额', axisLabel: { formatter: '¥{value}' } },</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{ type: 'value', name: '设备', axisLabel: { formatter: '{value}台' } }</p>
+<p class="p1"><span class="Apple-converted-space">                </span>],</p>
+<p class="p1"><span class="Apple-converted-space">                </span>series: [</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>name: '设备数量',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>type: 'bar',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>yAxisIndex: 1,</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>data: sortedByMonth.map(d =&gt; d.devices),</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>itemStyle: { color: '#94a3b8', opacity: 0.5 }</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>name: '本周收益',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>type: 'bar',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>data: sortedByMonth.map(d =&gt; d.weeklyRevenue),</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>itemStyle: {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                            </span>color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>{ offset: 0, color: '#667eea' },</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>{ offset: 1, color: '#764ba2' }</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>]),</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>borderRadius: [4, 4, 0, 0]</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>name: '本月累计',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>type: 'line',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>data: sortedByMonth.map(d =&gt; d.monthlyRevenue),</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>smooth: true,</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>itemStyle: { color: '#10b981' },</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>areaStyle: {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                            </span>color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>{ offset: 0, color: 'rgba(16, 185, 129, 0.3)' },</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>{ offset: 1, color: 'rgba(16, 185, 129, 0.05)' }</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>])</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>]</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p1"><span class="Apple-converted-space">            </span>trendChart.setOption(trendOption);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>charts.trend = trendChart;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Responsive resize</p>
+<p class="p1"><span class="Apple-converted-space">            </span>window.addEventListener('resize', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Object.values(charts).forEach(chart =&gt; chart.resize());</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function updateTable() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const tbody = document.getElementById('dataTableBody');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>tbody.innerHTML = mergedData.map(d =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;tr class="border-b border-slate-100 hover:bg-slate-50 transition"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;td class="px-4 py-3 font-medium text-slate-800"&gt;${d.location}&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;td class="px-4 py-3 text-slate-600"&gt;${d.devices}台&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;td class="px-4 py-3 text-slate-600"&gt;${d.weeklyOrders}单&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;td class="px-4 py-3 font-medium text-slate-800"&gt;¥${d.weeklyRevenue.toLocaleString()}&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;td class="px-4 py-3 text-slate-600"&gt;¥${d.monthlyRevenue.toLocaleString()}&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;td class="px-4 py-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span class="${d.trend &gt; 0 ? 'text-green-600' : 'text-red-600'} font-medium"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>${d.trend &gt; 0 ? '↑' : '↓'} ${Math.abs(d.trend).toFixed(1)}%</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/tr&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>`).join('');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function filterTable() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const search = document.getElementById('tableSearch').value.toLowerCase();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const rows = document.querySelectorAll('#dataTableBody tr');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>rows.forEach(row =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const text = row.textContent.toLowerCase();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>row.style.display = text.includes(search) ? '' : 'none';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function sortTable() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const sortBy = document.getElementById('sortSelect').value;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (sortBy === 'revenue') {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>mergedData.sort((a, b) =&gt; b.weeklyRevenue - a.weeklyRevenue);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else if (sortBy === 'devices') {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>mergedData.sort((a, b) =&gt; b.devices - a.devices);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else if (sortBy === 'orders') {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>mergedData.sort((a, b) =&gt; b.weeklyOrders - a.weeklyOrders);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>updateTable();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function generateInsights() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const insights = [];</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Top performer</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const top = mergedData[0];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>insights.push(`&lt;li class="flex items-start gap-2"&gt;&lt;span class="text-green-500 mt-0.5"&gt;▸&lt;/span&gt;&lt;strong&gt;${top.location}&lt;/strong&gt; 是本周收益冠军，贡献了 ¥${top.weeklyRevenue.toLocaleString()} 的收入，占总收益的 ${(top.weeklyRevenue/mergedData.reduce((s,d)=&gt;s+d.weeklyRevenue,0)*100).toFixed(1)}%&lt;/li&gt;`);</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Growth trend</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const growing = mergedData.filter(d =&gt; d.trend &gt; 10).length;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const declining = mergedData.filter(d =&gt; d.trend &lt; -10).length;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>insights.push(`&lt;li class="flex items-start gap-2"&gt;&lt;span class="text-blue-500 mt-0.5"&gt;▸&lt;/span&gt;本周有 &lt;strong&gt;${growing}个&lt;/strong&gt; 网点增长超过10%，&lt;strong&gt;${declining}个&lt;/strong&gt; 网点下降超过10%&lt;/li&gt;`);</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Device efficiency</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const avgRevenuePerDevice = mergedData.reduce((s,d) =&gt; s + (d.weeklyRevenue/d.devices), 0) / mergedData.length;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>insights.push(`&lt;li class="flex items-start gap-2"&gt;&lt;span class="text-purple-500 mt-0.5"&gt;▸&lt;/span&gt;平均每台设备周收益为 &lt;strong&gt;¥${avgRevenuePerDevice.toFixed(2)}&lt;/strong&gt;，建议关注低于平均值的网点&lt;/li&gt;`);</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Recommendation</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const lowPerformers = mergedData.filter(d =&gt; d.weeklyRevenue &lt; avgRevenuePerDevice * d.devices * 0.5);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (lowPerformers.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>insights.push(`&lt;li class="flex items-start gap-2"&gt;&lt;span class="text-orange-500 mt-0.5"&gt;▸&lt;/span&gt;发现 &lt;strong&gt;${lowPerformers.length}个&lt;/strong&gt; 低效网点，建议进行设备维护或位置优化&lt;/li&gt;`);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('insightsList').innerHTML = insights.join('');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function exportReport() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const content = document.getElementById('dashboardContent');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>html2canvas(content, { scale: 2 }).then(canvas =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const link = document.createElement('a');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>link.download = `充电宝数据分析报告_${new Date().toLocaleDateString()}.png`;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>link.href = canvas.toDataURL();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>link.click();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Initialize empty state</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.addEventListener('DOMContentLoaded', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Demo data for preview (optional)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.log('数据分析工具已加载，请上传数据文件');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
